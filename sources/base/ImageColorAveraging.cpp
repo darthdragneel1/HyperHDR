@@ -30,6 +30,7 @@
 #include <infinite-color-engine/InfiniteProcessing.h>
 
 #include <algorithm>
+#include <cmath>
 #include <ranges>
 #include <iterator>
 
@@ -114,40 +115,107 @@ ImageColorAveraging::ImageColorAveraging(
 		}
 
 		const int32_t increment = (sparseIndexes) ? 2 : 1;
+		const bool useWeights = (led.weightDirection != LedString::WeightDirection::NONE && led.weightFalloff > 0.0);
 
-		totalCount += _colorsMap.emplace_back([&]{
-			std::vector<uint32_t> ledColor;
+		auto computeWeight = [&](double t) -> uint16_t {
+			const double clamped = std::clamp(1.0 - t, 0.0, 1.0);
+			const long raw = std::lround(static_cast<double>(WEIGHT_SCALE) * std::pow(clamped, led.weightFalloff));
+			return static_cast<uint16_t>(std::clamp<long>(raw, 1L, static_cast<long>(WEIGHT_SCALE)));
+		};
+
+		auto& currentEntry = _colorsMap.emplace_back([&]{
+			LedPixels ledPixels;
 			if (!led.disabled)
 			{
-				ledColor.reserve((sparseIndexes) ? ((static_cast<unsigned long long>(realYLedCount / 2)) + (realYLedCount % 2)) * ((realXLedCount / 2) + (realXLedCount % 2)) : totalSize);
+				const size_t reserveCount = (sparseIndexes)
+					? ((static_cast<size_t>(realYLedCount / 2)) + (realYLedCount % 2)) * ((static_cast<size_t>(realXLedCount / 2)) + (realXLedCount % 2))
+					: totalSize;
+
+				ledPixels.offsets.reserve(reserveCount);
+				if (useWeights)
+				{
+					ledPixels.weights.reserve(reserveCount);
+				}
+
+				std::vector<uint16_t> colWeights;
+				if (useWeights && (led.weightDirection == LedString::WeightDirection::LEFT || led.weightDirection == LedString::WeightDirection::RIGHT))
+				{
+					colWeights.reserve(static_cast<size_t>(realXLedCount));
+					for (int32_t x = minX_idx; x < maxXLedCount; x += increment)
+					{
+						const double dist = (led.weightDirection == LedString::WeightDirection::LEFT)
+							? static_cast<double>(x - minX_idx)
+							: static_cast<double>((maxXLedCount - 1) - x);
+						const double t = (dist + 0.5) / static_cast<double>(realXLedCount);
+						colWeights.push_back(computeWeight(t));
+					}
+				}
 
 				for (int32_t y = minY_idx; y < maxYLedCount; y += increment)
 				{
-					for (int32_t x = minX_idx; x < maxXLedCount; x += increment)
+					uint16_t rowWeight = WEIGHT_SCALE;
+					if (useWeights && (led.weightDirection == LedString::WeightDirection::TOP || led.weightDirection == LedString::WeightDirection::BOTTOM))
 					{
-						push_back_index(ledColor, y * width + x);
+						const double dist = (led.weightDirection == LedString::WeightDirection::TOP)
+							? static_cast<double>(y - minY_idx)
+							: static_cast<double>((maxYLedCount - 1) - y);
+						const double t = (dist + 0.5) / static_cast<double>(realYLedCount);
+						rowWeight = computeWeight(t);
+					}
+
+					size_t colIdx = 0;
+					for (int32_t x = minX_idx; x < maxXLedCount; x += increment, ++colIdx)
+					{
+						push_back_index(ledPixels.offsets, y * width + x);
+						if (useWeights)
+						{
+							const uint16_t w = colWeights.empty() ? rowWeight : colWeights[colIdx];
+							ledPixels.weights.push_back(w);
+							ledPixels.totalWeight += w;
+						}
 					}
 				}
 			}
-			return ledColor;
-		}()).size();
-		totalCapasity += _colorsMap.back().capacity();
+			return ledPixels;
+		}());
+
+		totalCount += currentEntry.offsets.size();
+		totalCapasity += currentEntry.offsets.capacity();
 
 		if (led.group > 0)
 		{
 			if (_colorGroups.contains(led.group))
 			{
 				int master = _colorGroups[led.group].front();
-				auto& dest_vec = _colorsMap[master];
-				auto& source_vec = _colorsMap.back();
+				auto& dest = _colorsMap[master];
+				auto& source = _colorsMap.back();
 
-				dest_vec.insert(
-					dest_vec.end(),
-					std::make_move_iterator(source_vec.begin()),
-					std::make_move_iterator(source_vec.end())
+				if (!dest.weights.empty() && source.weights.empty() && !source.offsets.empty())
+				{
+					source.weights.assign(source.offsets.size(), WEIGHT_SCALE);
+					source.totalWeight = static_cast<uint64_t>(source.offsets.size()) * WEIGHT_SCALE;
+				}
+				else if (dest.weights.empty() && !source.weights.empty() && !dest.offsets.empty())
+				{
+					dest.weights.assign(dest.offsets.size(), WEIGHT_SCALE);
+					dest.totalWeight = static_cast<uint64_t>(dest.offsets.size()) * WEIGHT_SCALE;
+				}
+
+				dest.offsets.insert(
+					dest.offsets.end(),
+					std::make_move_iterator(source.offsets.begin()),
+					std::make_move_iterator(source.offsets.end())
 				);
+				dest.weights.insert(
+					dest.weights.end(),
+					std::make_move_iterator(source.weights.begin()),
+					std::make_move_iterator(source.weights.end())
+				);
+				dest.totalWeight += source.totalWeight;
 
-				source_vec.clear();
+				source.offsets.clear();
+				source.weights.clear();
+				source.totalWeight = 0;
 			}
 			_colorGroups[led.group].push_back(ledIndex);
 		}
@@ -213,9 +281,9 @@ void ImageColorAveraging::getMulticolorForLeds(std::vector<float3>& ledColors, c
 	}
 }
 
-float3 ImageColorAveraging::calcMulticolorForLeds(const Image<ColorRgb>& image, const std::vector<uint32_t>& colors) const
+float3 ImageColorAveraging::calcMulticolorForLeds(const Image<ColorRgb>& image, const LedPixels& entry) const
 {
-	if (colors.empty())
+	if (entry.offsets.empty())
 	{
 		return float3{ 0, 0, 0 };
 	}
@@ -224,12 +292,30 @@ float3 ImageColorAveraging::calcMulticolorForLeds(const Image<ColorRgb>& image, 
 
 	const uint8_t* imgData = image.rawMem();
 
-	for (const uint32_t colorOffset : colors)
-	{		
+	if (!entry.weights.empty() && entry.totalWeight > 0)
+	{
+		const size_t count = entry.offsets.size();
+		for (size_t i = 0; i < count; ++i)
+		{
+			const uint32_t colorOffset = entry.offsets[i];
+			const uint_fast64_t weight = entry.weights[i];
+			const auto linear = InfiniteProcessing::srgbNonlinearToLinear(byte3(imgData[colorOffset], imgData[colorOffset + 1], imgData[colorOffset + 2]));
+
+			sumLinear.x += static_cast<uint_fast64_t>(linear.x) * weight;
+			sumLinear.y += static_cast<uint_fast64_t>(linear.y) * weight;
+			sumLinear.z += static_cast<uint_fast64_t>(linear.z) * weight;
+		}
+
+		auto averageLinear = (static_cast<float3>(sumLinear) / static_cast<float>(entry.totalWeight)) / 65535.0f;
+		return averageLinear;
+	}
+
+	for (const uint32_t colorOffset : entry.offsets)
+	{
 		sumLinear += InfiniteProcessing::srgbNonlinearToLinear(byte3(imgData[colorOffset], imgData[colorOffset + 1], imgData[colorOffset + 2]));
 	}
 
-	auto averageLinear = (static_cast<float3>(sumLinear) / static_cast<float>(colors.size())) / 65535.0f;
+	auto averageLinear = (static_cast<float3>(sumLinear) / static_cast<float>(entry.offsets.size())) / 65535.0f;
 
 	return averageLinear;
 }

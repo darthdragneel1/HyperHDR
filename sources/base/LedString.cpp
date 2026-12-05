@@ -72,6 +72,28 @@ LedString::ColorOrder LedString::createColorOrder(const QJsonObject& deviceConfi
 	return LedString::stringToColorOrder(deviceConfig["colorOrder"].toString("rgb"));
 }
 
+LedString::WeightDirection LedString::stringToWeightDirection(const QString& direction)
+{
+	if (direction == "top")
+	{
+		return WeightDirection::TOP;
+	}
+	else if (direction == "bottom")
+	{
+		return WeightDirection::BOTTOM;
+	}
+	else if (direction == "left")
+	{
+		return WeightDirection::LEFT;
+	}
+	else if (direction == "right")
+	{
+		return WeightDirection::RIGHT;
+	}
+
+	return WeightDirection::NONE;
+}
+
 LedString LedString::createLedString(const QJsonArray& ledConfigArray, const ColorOrder deviceOrder)
 {
 	LedString ledString;
@@ -89,6 +111,8 @@ LedString LedString::createLedString(const QJsonArray& ledConfigArray, const Col
 		led.maxY_frac = qMax(0.0, qMin(1.0, ledConfig["vmax"].toDouble()));
 		led.group = ledConfig["group"].toInt(0);
 		led.disabled = ledConfig["disabled"].toBool(false);
+		led.weightDirection = stringToWeightDirection(ledConfig["weightDir"].toString("none"));
+		led.weightFalloff = qMax(0.0, qMin(10.0, ledConfig["weightFalloff"].toDouble(0.0)));
 		ledString.hasDisabled |= led.disabled;
 
 		// Fix if the user swapped min and max

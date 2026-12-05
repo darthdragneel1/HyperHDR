@@ -40,6 +40,15 @@ namespace hyperhdr
 		void process(std::vector<linalg::aliases::float3>& ledColors, const Image<ColorRgb>& image);
 
 	private:
+		struct LedPixels
+		{
+			std::vector<uint32_t> offsets;
+			std::vector<uint16_t> weights;
+			uint64_t totalWeight = 0;
+		};
+
+		static constexpr uint16_t WEIGHT_SCALE = 1024;
+
 		void getUnicolorForLeds(std::vector<linalg::aliases::float3>& ledColors, const Image<ColorRgb>& image) const;
 		void getMulticolorForLeds(std::vector<linalg::aliases::float3>& ledColors, const Image<ColorRgb>& image) const;
 
@@ -50,10 +59,10 @@ namespace hyperhdr
 		const unsigned _verticalBorder;
 		int _mappingType;
 
-		std::vector<std::vector<uint32_t>> _colorsMap;
+		std::vector<LedPixels> _colorsMap;
 		std::map<int, std::vector<uint32_t>> _colorGroups;
 
-		linalg::aliases::float3 calcMulticolorForLeds(const Image<ColorRgb>& image, const std::vector<uint32_t>& colors) const;
+		linalg::aliases::float3 calcMulticolorForLeds(const Image<ColorRgb>& image, const LedPixels& entry) const;
 		linalg::aliases::float3 calcUnicolorForLeds(const Image<ColorRgb>& image) const;
 	};
 }

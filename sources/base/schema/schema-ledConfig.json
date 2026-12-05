@@ -181,6 +181,132 @@
 				}
 			},
 			"additionalProperties": false
+		},
+		"parabolic": {
+			"type": "object",
+			"required": true,
+			"properties": {
+				"top": {
+					"required": true,
+					"type": "integer",
+					"minimum": 0,
+					"default": 1
+				},
+				"bottom": {
+					"required": true,
+					"type": "integer",
+					"minimum": 0,
+					"default": 0
+				},
+				"left": {
+					"required": true,
+					"type": "integer",
+					"minimum": 0,
+					"default": 0
+				},
+				"right": {
+					"required": true,
+					"type": "integer",
+					"minimum": 0,
+					"default": 0
+				},
+				"minDepth": {
+					"required": true,
+					"type": "integer",
+					"minimum": 1,
+					"maximum": 50,
+					"default": 6
+				},
+				"topDepth": {
+					"required": true,
+					"type": "integer",
+					"minimum": 1,
+					"maximum": 50,
+					"default": 35
+				},
+				"bottomDepth": {
+					"required": true,
+					"type": "integer",
+					"minimum": 1,
+					"maximum": 50,
+					"default": 15
+				},
+				"leftDepth": {
+					"required": true,
+					"type": "integer",
+					"minimum": 1,
+					"maximum": 50,
+					"default": 35
+				},
+				"rightDepth": {
+					"required": true,
+					"type": "integer",
+					"minimum": 1,
+					"maximum": 50,
+					"default": 35
+				},
+				"falloff": {
+					"required": true,
+					"type": "number",
+					"minimum": 0,
+					"maximum": 6,
+					"default": 2.0
+				},
+				"curvePower": {
+					"required": true,
+					"type": "number",
+					"minimum": 0.5,
+					"maximum": 5,
+					"default": 2.0
+				},
+				"glength": {
+					"required": true,
+					"type": "integer",
+					"minimum": 0,
+					"default": 0
+				},
+				"gpos": {
+					"required": true,
+					"type": "integer",
+					"minimum": 0,
+					"default": 0
+				},
+				"position": {
+					"required": true,
+					"type": "integer",
+					"default": 0
+				},
+				"groupX": {
+					"required": true,
+					"type": "integer",
+					"default": 0
+				},
+				"groupY": {
+					"required": true,
+					"type": "integer",
+					"default": 0
+				},
+				"reverse": {
+					"required": true,
+					"type": "boolean",
+					"format": "checkbox",
+					"default": false
+				},
+				"overlap": {
+					"required": true,
+					"type": "integer",
+					"minimum": 0,
+					"default": 0
+				},
+				"edgegap": {
+					"required": true,
+					"type": "integer",
+					"minimum": 0,
+					"maximum": 50,
+					"default": 0
+				}
+			},
+			"additionalProperties": false
 		}
 	},
 	"additionalProperties": true

@@ -67,6 +67,23 @@
 			},
 			"name": {
 				"type": "string"
+			},
+			"weightDir": {
+				"type": "string",
+				"enum": [
+					"none",
+					"top",
+					"bottom",
+					"left",
+					"right"
+				],
+				"default": "none"
+			},
+			"weightFalloff": {
+				"type": "number",
+				"minimum": 0,
+				"maximum": 10,
+				"default": 0
 			}
 		},
 		"additionalProperties": false

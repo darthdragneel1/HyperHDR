@@ -23,8 +23,14 @@ public:
 		ORDER_RGB, ORDER_RBG, ORDER_GRB, ORDER_BRG, ORDER_GBR, ORDER_BGR
 	};
 
+	enum class WeightDirection
+	{
+		NONE, TOP, BOTTOM, LEFT, RIGHT
+	};
+
 	static QString colorOrderToString(ColorOrder colorOrder);
 	static ColorOrder stringToColorOrder(const QString& order);
+	static WeightDirection stringToWeightDirection(const QString& direction);
 
 	struct Led
 	{
@@ -35,6 +41,9 @@ public:
 
 		bool disabled;
 		int group;
+
+		WeightDirection weightDirection = WeightDirection::NONE;
+		double weightFalloff = 0.0;
 	};
 
 	std::vector<Led>& leds();

@@ -70,7 +70,7 @@ function createLedPreview(leds, origin)
 	if (!ledStarter)
 		$('#collapse1').collapse('toggle');
 	
-	if (origin == "classic")
+	if (origin == "classic" || origin == "parabolic")
 	{		
 		$('#leds_preview').css("padding-top", "56.25%").css("position","relative");
 	}
@@ -105,8 +105,10 @@ function createLedPreview(leds, origin)
 	{		
 		var led = leds[idx];
 		var led_id = 'ledc_' + [idx];
-		var bgcolor = "hsla(" + (idx * 360 / leds.length) + ",100%,50%,0.75)";
+		var ledHue = (idx * 360 / leds.length);
+		var bgcolor = "hsla(" + ledHue + ",100%,50%,0.75)";
 		var optGroup = "";
+		var optWeight = "";
 
 		if (led.disabled === true)
 		{
@@ -115,21 +117,44 @@ function createLedPreview(leds, origin)
 		}
 		else if (led.group !== undefined && led.group != 0)
 		{
-			if (led.group in hashTable)			
-				bgcolor = hashTable[led.group];			
+			if (led.group in hashTable)
+			{
+				bgcolor = hashTable[led.group];
+				ledHue = hashTable[led.group + "_hue"];
+			}
 			else
+			{
 				hashTable[led.group] = bgcolor;
+				hashTable[led.group + "_hue"] = ledHue;
+			}
 			
 			optGroup = ", group: " + led.group;
 			
 			groups = true;
+		}
+
+		var bgStyle = "background-color: " + bgcolor + ";";
+		if (led.disabled !== true && led.weightDir && led.weightDir !== "none" && led.weightFalloff > 0)
+		{
+			var gradDirMap = { "top": "to bottom", "bottom": "to top", "left": "to right", "right": "to left" };
+			var gradDir = gradDirMap[led.weightDir];
+			if (gradDir)
+			{
+				var stops = [0, 0.25, 0.5, 0.75, 1.0].map(function(t) {
+					var w = Math.pow(1 - t, led.weightFalloff);
+					var alpha = (0.08 + 0.77 * w).toFixed(3);
+					return "hsla(" + ledHue + ",100%,50%," + alpha + ") " + Math.round(t * 100) + "%";
+				}).join(", ");
+				bgStyle = "background-color: transparent; background-image: linear-gradient(" + gradDir + ", " + stops + ");";
+				optWeight = ", weight: " + led.weightDir + " (falloff " + led.weightFalloff + ")";
+			}
 		}
 		
 		var pos = "left:" + Math.round(led.hmin * canvas_width) + "px;" +
 			"top:" + Math.round(led.vmin * canvas_height) + "px;" +
 			"width:" + Math.min((led.hmax - led.hmin) * canvas_width + 1, (canvas_width - 1)) + "px;" +
 			"height:" + Math.min((led.vmax - led.vmin) * canvas_height + 1, (canvas_height - 1)) + "px;";
-		leds_html += '<div id="' + led_id + '" group="'+led.group+'" class="led" style="background-color: ' + bgcolor + ';' + pos + '" title="' + idx + optGroup + '"><span id="' + led_id + '_num" class="led_prev_num">' + ((led.name) ? led.name : idx) + '</span></div>';
+		leds_html += '<div id="' + led_id + '" group="'+led.group+'" class="led" style="' + bgStyle + pos + '" title="' + idx + optGroup + optWeight + '"><span id="' + led_id + '_num" class="led_prev_num">' + ((led.name) ? led.name : idx) + '</span></div>';
 
 	}
 
@@ -154,7 +179,7 @@ function createLedPreview(leds, origin)
 		if (led.group !== undefined && led.group != 0 && !(leds[i].disabled === true))
 			$('#ledc_'+i).css({ "background-image": hColor, "z-index": zIndex });
 		else
-			$('#ledc_'+i).css({ "background-color": colors[i], "z-index": zIndex });
+			$('#ledc_'+i).css({ "background-color": colors[i], "background-image": "none", "z-index": zIndex });
 	}
 
 	// disabled LEDs
@@ -569,6 +594,266 @@ function createMatrixLeds()
 	createLedPreview(finalLedArray, 'matrix');
 }
 
+function createParabolicLedLayout(params)
+{
+	var edgeHGap = params.edgeVGap / (16 / 9);
+	var ledArray = [];
+
+	function rotateArray(array, times)
+	{
+		if (times > 0)
+		{
+			while (times--)
+			{
+				array.push(array.shift());
+			}
+			return array;
+		}
+		else
+		{
+			while (times++)
+			{
+				array.unshift(array.pop());
+			}
+			return array;
+		}
+	}
+
+	function valScan(val)
+	{
+		if (val > 1)
+			return 1;
+		if (val < 0)
+			return 0;
+		return val;
+	}
+
+	function ovl(scan, val)
+	{
+		if (scan == "+")
+			return valScan(val + params.overlap);
+		else
+			return valScan(val - params.overlap);
+	}
+
+	function calcParabolicDepth(index, count, minDepth, maxDepth, curvePower)
+	{
+		var u = (index + 0.5) / count;
+		var effectiveMin = Math.min(minDepth, maxDepth);
+		var arch = 1 - Math.pow(Math.abs(2 * u - 1), curvePower);
+		return valScan(effectiveMin + (maxDepth - effectiveMin) * arch);
+	}
+
+	function pushLed(hmin, hmax, vmin, vmax, group, weightDir)
+	{
+		var entry = {
+			"hmin": round(hmin),
+			"hmax": round(hmax),
+			"vmin": round(vmin),
+			"vmax": round(vmax),
+			"group": group
+		};
+
+		if (params.falloff > 0 && weightDir && weightDir !== "none")
+		{
+			entry.weightDir = weightDir;
+			entry.weightFalloff = round(params.falloff);
+		}
+
+		ledArray.push(entry);
+	}
+
+	function createTopLeds(groupStart)
+	{
+		if (params.ledstop <= 0)
+			return groupStart;
+
+		var steph = (1 - (2 * edgeHGap)) / params.ledstop;
+		var maxGroup = 0;
+
+		for (var i = 0; i < params.ledstop; i++)
+		{
+			var depth = calcParabolicDepth(i, params.ledstop, params.minDepth, params.topDepth, params.curvePower);
+			var hmin = ovl("-", (steph * i) + edgeHGap);
+			var hmax = ovl("+", (steph * (i + 1)) + edgeHGap);
+			var vmin = 0;
+			var vmax = valScan(depth);
+
+			if (params.groupX > 0 && (params.groupX * 2 <= params.ledstop))
+			{
+				var group = Math.floor((i * params.groupX) / params.ledstop) + 1;
+				maxGroup = Math.max(maxGroup, group);
+				pushLed(hmin, hmax, vmin, vmax, group + groupStart, "top");
+			}
+			else
+				pushLed(hmin, hmax, vmin, vmax, 0, "top");
+		}
+
+		return maxGroup + groupStart;
+	}
+
+	function createRightLeds(groupStart)
+	{
+		if (params.ledsright <= 0)
+			return groupStart;
+
+		var stepv = (1 - (2 * params.edgeVGap)) / params.ledsright;
+		var maxGroup = 0;
+
+		for (var i = 0; i < params.ledsright; i++)
+		{
+			var depth = calcParabolicDepth(i, params.ledsright, params.minDepth, params.rightDepth, params.curvePower);
+			var hmax = 1;
+			var hmin = valScan(1 - depth);
+			var vmin = ovl("-", (stepv * i) + params.edgeVGap);
+			var vmax = ovl("+", (stepv * (i + 1)) + params.edgeVGap);
+
+			if (params.groupY > 0 && (params.groupY * 2 <= params.ledsright))
+			{
+				var group = Math.floor((i * params.groupY) / params.ledsright) + 1;
+				maxGroup = Math.max(maxGroup, group);
+				pushLed(hmin, hmax, vmin, vmax, group + groupStart, "right");
+			}
+			else
+				pushLed(hmin, hmax, vmin, vmax, 0, "right");
+		}
+
+		return maxGroup + groupStart;
+	}
+
+	function createBottomLeds(groupStart)
+	{
+		if (params.ledsbottom <= 0)
+			return groupStart;
+
+		var steph = (1 - (2 * edgeHGap)) / params.ledsbottom;
+		var maxGroup = 0;
+
+		for (var i = params.ledsbottom - 1; i > -1; i--)
+		{
+			var depth = calcParabolicDepth(i, params.ledsbottom, params.minDepth, params.bottomDepth, params.curvePower);
+			var hmin = ovl("-", (steph * i) + edgeHGap);
+			var hmax = ovl("+", (steph * (i + 1)) + edgeHGap);
+			var vmax = 1;
+			var vmin = valScan(1 - depth);
+
+			if (params.groupX > 0 && (params.groupX * 2 <= params.ledsbottom))
+			{
+				var group = Math.floor((i * params.groupX) / params.ledsbottom) + 1;
+				maxGroup = Math.max(maxGroup, group);
+				pushLed(hmin, hmax, vmin, vmax, group + groupStart, "bottom");
+			}
+			else
+				pushLed(hmin, hmax, vmin, vmax, 0, "bottom");
+		}
+
+		return maxGroup + groupStart;
+	}
+
+	function createLeftLeds(groupStart)
+	{
+		if (params.ledsleft <= 0)
+			return groupStart;
+
+		var stepv = (1 - (2 * params.edgeVGap)) / params.ledsleft;
+		var maxGroup = 0;
+
+		for (var i = params.ledsleft - 1; i > -1; i--)
+		{
+			var depth = calcParabolicDepth(i, params.ledsleft, params.minDepth, params.leftDepth, params.curvePower);
+			var hmin = 0;
+			var hmax = valScan(depth);
+			var vmin = ovl("-", (stepv * i) + params.edgeVGap);
+			var vmax = ovl("+", (stepv * (i + 1)) + params.edgeVGap);
+
+			if (params.groupY > 0 && (params.groupY * 2 <= params.ledsleft))
+			{
+				var group = Math.floor((i * params.groupY) / params.ledsleft) + 1;
+				maxGroup = Math.max(maxGroup, group);
+				pushLed(hmin, hmax, vmin, vmax, group + groupStart, "left");
+			}
+			else
+				pushLed(hmin, hmax, vmin, vmax, 0, "left");
+		}
+
+		return maxGroup + groupStart;
+	}
+
+	var groupIndex = 0;
+	groupIndex = createTopLeds(groupIndex);
+	groupIndex = createRightLeds(groupIndex);
+	groupIndex = createBottomLeds(groupIndex);
+	groupIndex = createLeftLeds(groupIndex);
+
+	var glength = params.ledsglength;
+	var gpos = params.ledsgpos;
+
+	if (glength >= ledArray.length)
+	{
+		glength = Math.max(0, ledArray.length - 1);
+	}
+
+	if (gpos + glength > ledArray.length)
+	{
+		gpos = Math.max(0, ledArray.length - glength);
+	}
+
+	if (glength > 0)
+	{
+		ledArray.splice(gpos, glength);
+	}
+
+	if (params.position != 0 && ledArray.length > 0)
+	{
+		rotateArray(ledArray, params.position);
+	}
+
+	if (params.reverse)
+		ledArray.reverse();
+
+	return ledArray;
+}
+
+function createParabolicLeds()
+{
+	var falloffVal = parseFloat($("#ip_pa_falloff").val());
+	if (isNaN(falloffVal))
+		falloffVal = 0;
+
+	$("#ip_pa_falloff_val").text(falloffVal.toFixed(1));
+
+	var curvePowerVal = parseFloat($("#ip_pa_curvePower").val());
+	if (isNaN(curvePowerVal) || curvePowerVal < 0.5)
+		curvePowerVal = 2.0;
+
+	let params = {
+		ledstop: parseInt($("#ip_pa_top").val()) || 0,
+		ledsbottom: parseInt($("#ip_pa_bottom").val()) || 0,
+		ledsleft: parseInt($("#ip_pa_left").val()) || 0,
+		ledsright: parseInt($("#ip_pa_right").val()) || 0,
+		ledsglength: parseInt($("#ip_pa_glength").val()) || 0,
+		ledsgpos: parseInt($("#ip_pa_gpos").val()) || 0,
+		position: parseInt($("#ip_pa_position").val()) || 0,
+		groupX: parseInt($("#ip_pa_groupX").val()) || 0,
+		groupY: parseInt($("#ip_pa_groupY").val()) || 0,
+		reverse: $("#ip_pa_reverse").is(":checked"),
+
+		minDepth: (parseInt($("#ip_pa_minDepth").val()) || 6) / 100,
+		topDepth: (parseInt($("#ip_pa_topDepth").val()) || 35) / 100,
+		bottomDepth: (parseInt($("#ip_pa_bottomDepth").val()) || 15) / 100,
+		leftDepth: (parseInt($("#ip_pa_leftDepth").val()) || 35) / 100,
+		rightDepth: (parseInt($("#ip_pa_rightDepth").val()) || 35) / 100,
+		falloff: falloffVal,
+		curvePower: curvePowerVal,
+		edgeVGap: (parseInt($("#ip_pa_edgegap").val()) || 0) / 100 / 2,
+		overlap: (parseFloat($("#ip_pa_overlap").val()) || 0) / 100
+	};
+
+	finalLedArray = createParabolicLedLayout(params);
+
+	createLedPreview(finalLedArray, 'parabolic');
+}
+
 function isEmpty(obj)
 {
 	for (var key in obj)
@@ -610,7 +895,42 @@ $(document).ready(function()
 			$('#ip_ma_' + key).prop('checked', slConfig.matrix[key]);
 		else
 			$('#ip_ma_' + key).val(slConfig.matrix[key]);
-	}	
+	}
+
+	var defaultParabolicConfig = {
+		top: 1,
+		bottom: 0,
+		left: 0,
+		right: 0,
+		minDepth: 6,
+		topDepth: 35,
+		bottomDepth: 15,
+		leftDepth: 35,
+		rightDepth: 35,
+		falloff: 2.0,
+		curvePower: 2.0,
+		glength: 0,
+		gpos: 0,
+		position: 0,
+		groupX: 0,
+		groupY: 0,
+		reverse: false,
+		overlap: 0,
+		edgegap: 0
+	};
+	var parabolicConfig = slConfig.parabolic || defaultParabolicConfig;
+	var parabolicFloatKeys = { falloff: true, curvePower: true };
+
+	//restore ledConfig - Parabolic
+	for (var key in defaultParabolicConfig)
+	{
+		var val = (key in parabolicConfig) ? parabolicConfig[key] : defaultParabolicConfig[key];
+		if (typeof(defaultParabolicConfig[key]) === "boolean")
+			$('#ip_pa_' + key).prop('checked', val);
+		else
+			$('#ip_pa_' + key).val(val);
+	}
+	$('#ip_pa_falloff_val').text(parseFloat($('#ip_pa_falloff').val()).toFixed(1));
 
 	function saveValues()
 	{
@@ -618,6 +938,8 @@ $(document).ready(function()
 			classic:
 			{},
 			matrix:
+			{},
+			parabolic:
 			{}
 		};
 
@@ -640,6 +962,17 @@ $(document).ready(function()
 			else
 				ledConfig.matrix[key] = $('#ip_ma_' + key).val();
 		}
+
+		for (var key in defaultParabolicConfig)
+		{
+			if (typeof(defaultParabolicConfig[key]) === "boolean")
+				ledConfig.parabolic[key] = $('#ip_pa_' + key).is(':checked');
+			else if (parabolicFloatKeys[key])
+				ledConfig.parabolic[key] = parseFloat($('#ip_pa_' + key).val());
+			else
+				ledConfig.parabolic[key] = parseInt($('#ip_pa_' + key).val());
+		}
+
 		requestWriteConfig(
 		{
 			ledConfig
@@ -658,6 +991,17 @@ $(document).ready(function()
 	{
 		valValue(this.id, this.value, this.min, this.max);
 		createMatrixLeds();
+	});
+
+	$('.ledPAconstr').bind("change", function()
+	{
+		valValue(this.id, this.value, this.min, this.max);
+		createParabolicLeds();
+	});
+
+	$('#ip_pa_falloff').on("input", function()
+	{
+		createParabolicLeds();
 	});
 
 	// v4 of json schema with diff required assignment
@@ -708,6 +1052,15 @@ $(document).ready(function()
 				"disabled": {
 					"type": "boolean",
 					"default": false
+				},
+				"weightDir": {
+					"enum": ["none", "top", "bottom", "left", "right"],
+					"type": "string"
+				},
+				"weightFalloff": {
+					"type": "number",
+					"minimum": 0,
+					"maximum": 10
 				}
 			},
 			"type": "object"
@@ -958,7 +1311,7 @@ $(document).ready(function()
 	});
 
 	// save led config and saveValues - passing textfield
-	$("#btn_ma_save, #btn_cl_save").off().on("click", function()
+	$("#btn_ma_save, #btn_cl_save, #btn_pa_save").off().on("click", function()
 	{
 		requestWriteConfig(
 		{

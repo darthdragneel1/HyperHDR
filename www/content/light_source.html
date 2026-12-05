@@ -545,6 +545,368 @@
 								</div>
 							</div>
 						</div>
+						<div class="accordion-item">
+							<div class="accordion-header card card-default" id="headingParabolic">
+								<div class="card-header accordion-button" data-bs-toggle="collapse" data-bs-parent="#accordion" data-bs-target="#collapseParabolic" aria-expanded="false" aria-controls="collapseParabolic">
+									<svg data-src="svg/light_source_parabolic_layout.svg" width="18" height="18" fill="currentColor" class="svg4hyperhdr"></svg><span data-i18n="conf_leds_layout_parabolic">Parabolic Layout (Weighted Curve)</span>
+								</div>
+							</div>
+							<div id="collapseParabolic" class="accordion-collapse card collapse" aria-labelledby="headingParabolic" data-bs-parent="#accordion">
+								<div class="card-body">
+									<div class="container">
+										<div>
+											<div class="row form-group">
+												<div class="col-4 col-form-label mb-3">
+													<label class="ltdlabel" for="ip_pa_top" data-i18n="conf_leds_layout_cl_top">Top</label>
+												</div>
+												<div class="col-8">
+													<div class="input-group">
+														<input class="form-control ledPAconstr" id="ip_pa_top" type="number" value="1" min="0" step="1" />
+														<div class="input-group-append">
+															<span data-i18n="edt_append_leds" class="input-group-text">LEDs</span>
+														</div>
+														<div class="input-group-append">
+															<button type="button" class="btn btn-secondary stepper-down">-</button>
+														</div>
+														<div class="input-group-append">
+															<button type="button" class="btn btn-secondary stepper-up">+</button>
+														</div>
+													</div>
+												</div>
+											</div>
+											<div class="row form-group">
+												<div class="col-4 col-form-label mb-3">
+													<label class="ltdlabel" for="ip_pa_bottom" data-i18n="conf_leds_layout_cl_bottom">Bottom</label>
+												</div>
+												<div class="col-8">
+													<div class="input-group">
+														<input class="form-control ledPAconstr" id="ip_pa_bottom" type="number" value="0" min="0" step="1" />
+														<div class="input-group-append">
+															<span data-i18n="edt_append_leds" class="input-group-text">LEDs</span>
+														</div>
+														<div class="input-group-append">
+															<button type="button" class="btn btn-secondary stepper-down">-</button>
+														</div>
+														<div class="input-group-append">
+															<button type="button" class="btn btn-secondary stepper-up">+</button>
+														</div>
+													</div>
+												</div>
+											</div>
+											<div class="row form-group">
+												<div class="col-4 col-form-label mb-3">
+													<label class="ltdlabel" for="ip_pa_left" data-i18n="conf_leds_layout_cl_left">Left</label>
+												</div>
+												<div class="col-8">
+													<div class="input-group">
+														<input class="form-control ledPAconstr" id="ip_pa_left" type="number" value="0" min="0" step="1" />
+														<div class="input-group-append">
+															<span data-i18n="edt_append_leds" class="input-group-text">LEDs</span>
+														</div>
+														<div class="input-group-append">
+															<button type="button" class="btn btn-secondary stepper-down">-</button>
+														</div>
+														<div class="input-group-append">
+															<button type="button" class="btn btn-secondary stepper-up">+</button>
+														</div>
+													</div>
+												</div>
+											</div>
+											<div class="row form-group">
+												<div class="col-4 col-form-label mb-3">
+													<label class="ltdlabel" for="ip_pa_right" data-i18n="conf_leds_layout_cl_right">Right</label>
+												</div>
+												<div class="col-8">
+													<div class="input-group">
+														<input class="form-control ledPAconstr" id="ip_pa_right" type="number" value="0" min="0" step="1" />
+														<div class="input-group-append">
+															<span data-i18n="edt_append_leds" class="input-group-text">LEDs</span>
+														</div>
+														<div class="input-group-append">
+															<button type="button" class="btn btn-secondary stepper-down">-</button>
+														</div>
+														<div class="input-group-append">
+															<button type="button" class="btn btn-secondary stepper-up">+</button>
+														</div>
+													</div>
+												</div>
+											</div>
+											<hr />
+											<div class="row form-group">
+												<div class="col-4 col-form-label mb-3">
+													<label class="ltdlabel" for="ip_pa_minDepth" data-i18n="conf_leds_layout_pa_mindepth">Min corner depth</label>
+												</div>
+												<div class="col-8">
+													<div class="input-group">
+														<input class="form-control ledPAconstr" id="ip_pa_minDepth" type="number" value="6" min="1" max="50" step="1" />
+														<div class="input-group-append">
+															<span data-i18n="edt_append_percent" class="input-group-text">%</span>
+														</div>
+														<div class="input-group-append">
+															<button type="button" class="btn btn-secondary stepper-down">-</button>
+														</div>
+														<div class="input-group-append">
+															<button type="button" class="btn btn-secondary stepper-up">+</button>
+														</div>
+													</div>
+												</div>
+											</div>
+											<div class="row form-group">
+												<div class="col-4 col-form-label mb-3">
+													<label class="ltdlabel" for="ip_pa_topDepth" data-i18n="conf_leds_layout_pa_topdepth">Top center depth</label>
+												</div>
+												<div class="col-8">
+													<div class="input-group">
+														<input class="form-control ledPAconstr" id="ip_pa_topDepth" type="number" value="35" min="1" max="50" step="1" />
+														<div class="input-group-append">
+															<span data-i18n="edt_append_percent" class="input-group-text">%</span>
+														</div>
+														<div class="input-group-append">
+															<button type="button" class="btn btn-secondary stepper-down">-</button>
+														</div>
+														<div class="input-group-append">
+															<button type="button" class="btn btn-secondary stepper-up">+</button>
+														</div>
+													</div>
+												</div>
+											</div>
+											<div class="row form-group">
+												<div class="col-4 col-form-label mb-3">
+													<label class="ltdlabel" for="ip_pa_bottomDepth" data-i18n="conf_leds_layout_pa_bottomdepth">Bottom center depth</label>
+												</div>
+												<div class="col-8">
+													<div class="input-group">
+														<input class="form-control ledPAconstr" id="ip_pa_bottomDepth" type="number" value="15" min="1" max="50" step="1" />
+														<div class="input-group-append">
+															<span data-i18n="edt_append_percent" class="input-group-text">%</span>
+														</div>
+														<div class="input-group-append">
+															<button type="button" class="btn btn-secondary stepper-down">-</button>
+														</div>
+														<div class="input-group-append">
+															<button type="button" class="btn btn-secondary stepper-up">+</button>
+														</div>
+													</div>
+												</div>
+											</div>
+											<div class="row form-group">
+												<div class="col-4 col-form-label mb-3">
+													<label class="ltdlabel" for="ip_pa_leftDepth" data-i18n="conf_leds_layout_pa_leftdepth">Left center depth</label>
+												</div>
+												<div class="col-8">
+													<div class="input-group">
+														<input class="form-control ledPAconstr" id="ip_pa_leftDepth" type="number" value="35" min="1" max="50" step="1" />
+														<div class="input-group-append">
+															<span data-i18n="edt_append_percent" class="input-group-text">%</span>
+														</div>
+														<div class="input-group-append">
+															<button type="button" class="btn btn-secondary stepper-down">-</button>
+														</div>
+														<div class="input-group-append">
+															<button type="button" class="btn btn-secondary stepper-up">+</button>
+														</div>
+													</div>
+												</div>
+											</div>
+											<div class="row form-group">
+												<div class="col-4 col-form-label mb-3">
+													<label class="ltdlabel" for="ip_pa_rightDepth" data-i18n="conf_leds_layout_pa_rightdepth">Right center depth</label>
+												</div>
+												<div class="col-8">
+													<div class="input-group">
+														<input class="form-control ledPAconstr" id="ip_pa_rightDepth" type="number" value="35" min="1" max="50" step="1" />
+														<div class="input-group-append">
+															<span data-i18n="edt_append_percent" class="input-group-text">%</span>
+														</div>
+														<div class="input-group-append">
+															<button type="button" class="btn btn-secondary stepper-down">-</button>
+														</div>
+														<div class="input-group-append">
+															<button type="button" class="btn btn-secondary stepper-up">+</button>
+														</div>
+													</div>
+												</div>
+											</div>
+											<div class="row form-group align-items-center">
+												<div class="col-4 col-form-label mb-3">
+													<label class="ltdlabel" for="ip_pa_falloff" data-i18n="conf_leds_layout_pa_falloff">Inward weight falloff</label>
+												</div>
+												<div class="col-8 mb-3">
+													<div class="d-flex align-items-center gap-2">
+														<input class="form-range ledPAconstr" id="ip_pa_falloff" type="range" value="2.0" min="0" max="6" step="0.1" />
+														<span id="ip_pa_falloff_val" class="badge bg-secondary" style="min-width: 3.2rem;">2.0</span>
+													</div>
+												</div>
+											</div>
+											<hr />
+											<div class="row form-group">
+												<div class="col-4 col-form-label mb-3">
+													<label class="ltdlabel" for="ip_pa_position" data-i18n="conf_leds_layout_cl_inppos">Input position</label>
+												</div>
+												<div class="col-8">
+													<div class="input-group">
+														<input class="form-control ledPAconstr" id="ip_pa_position" type="number" value="0" min="0" step="1" />
+														<div class="input-group-append">
+															<button type="button" class="btn btn-secondary stepper-down">-</button>
+														</div>
+														<div class="input-group-append">
+															<button type="button" class="btn btn-secondary stepper-up">+</button>
+														</div>
+													</div>
+												</div>
+											</div>
+											<div class="row form-group">
+												<div class="col-4 col-form-label mb-3">
+													<label class="ltdlabel" for="ip_pa_reverse" data-i18n="conf_leds_layout_cl_reversdir">Reverse direction</label>
+												</div>
+												<div class="col-8">
+													<div class="input-group">
+														<input class="ledPAconstr form-check-input" id="ip_pa_reverse" type="checkbox" value="false" />
+													</div>
+												</div>
+											</div>
+										</div>
+									</div>
+									<div class="card card-default">
+										<div class="card-header headcollapse" data-bs-toggle="collapse" data-bs-target="#collapseParabolicAdv">
+											<h4 class="card-title">
+												<a><span data-i18n="conf_leds_layout_advanced">Advanced settings</span></a>
+											</h4>
+										</div>
+										<div id="collapseParabolicAdv" class="accordion-collapse collapse">
+											<div class="card-body">
+												<div class="container">
+													<div class="row form-group">
+														<div class="col-4 col-form-label mb-3">
+															<label class="ltdlabel" for="ip_pa_curvePower" data-i18n="conf_leds_layout_pa_curvepower">Curve sharpness</label>
+														</div>
+														<div class="col-8">
+															<div class="input-group">
+																<input class="form-control ledPAconstr" id="ip_pa_curvePower" type="number" value="2.0" min="0.5" max="5" step="0.1" />
+																<div class="input-group-append">
+																	<button type="button" class="btn btn-secondary stepper-down">-</button>
+																</div>
+																<div class="input-group-append">
+																	<button type="button" class="btn btn-secondary stepper-up">+</button>
+																</div>
+															</div>
+														</div>
+													</div>
+													<div class="row form-group">
+														<div class="col-4 col-form-label mb-3">
+															<label class="ltdlabel" for="ip_pa_glength" data-i18n="conf_leds_layout_cl_gaplength">Gap length</label>
+														</div>
+														<div class="col-8">
+															<div class="input-group">
+																<input class="form-control ledPAconstr" id="ip_pa_glength" type="number" value="0" min="0" step="1" />
+																<div class="input-group-append">
+																	<span data-i18n="edt_append_leds" class="input-group-text">LEDs</span>
+																</div>
+																<div class="input-group-append">
+																	<button type="button" class="btn btn-secondary stepper-down">-</button>
+																</div>
+																<div class="input-group-append">
+																	<button type="button" class="btn btn-secondary stepper-up">+</button>
+																</div>
+															</div>
+														</div>
+													</div>
+													<div class="row form-group">
+														<div class="col-4 col-form-label mb-3">
+															<label class="ltdlabel" for="ip_pa_gpos" data-i18n="conf_leds_layout_cl_gappos">Gap position</label>
+														</div>
+														<div class="col-8">
+															<div class="input-group">
+																<input class="form-control ledPAconstr" id="ip_pa_gpos" type="number" value="0" min="0" step="1" />
+																<div class="input-group-append">
+																	<button type="button" class="btn btn-secondary stepper-down">-</button>
+																</div>
+																<div class="input-group-append">
+																	<button type="button" class="btn btn-secondary stepper-up">+</button>
+																</div>
+															</div>
+														</div>
+													</div>
+													<div class="row form-group">
+														<div class="col-4 col-form-label mb-3">
+															<label class="ltdlabel" for="ip_pa_groupX" data-i18n="conf_leds_layout_cl_groupX">Group horiz.</label>
+														</div>
+														<div class="col-8">
+															<div class="input-group">
+																<input class="form-control ledPAconstr" id="ip_pa_groupX" type="number" value="0" min="0" step="1" />
+																<div class="input-group-append">
+																	<button type="button" class="btn btn-secondary stepper-down">-</button>
+																</div>
+																<div class="input-group-append">
+																	<button type="button" class="btn btn-secondary stepper-up">+</button>
+																</div>
+															</div>
+														</div>
+													</div>
+													<div class="row form-group">
+														<div class="col-4 col-form-label mb-3">
+															<label class="ltdlabel" for="ip_pa_groupY" data-i18n="conf_leds_layout_cl_groupY">Group verti.</label>
+														</div>
+														<div class="col-8">
+															<div class="input-group">
+																<input class="form-control ledPAconstr" id="ip_pa_groupY" type="number" value="0" min="0" step="1" />
+																<div class="input-group-append">
+																	<button type="button" class="btn btn-secondary stepper-down">-</button>
+																</div>
+																<div class="input-group-append">
+																	<button type="button" class="btn btn-secondary stepper-up">+</button>
+																</div>
+															</div>
+														</div>
+													</div>
+													<div class="row form-group">
+														<div class="col-4 col-form-label mb-3">
+															<label class="ltdlabel" for="ip_pa_overlap" data-i18n="conf_leds_layout_cl_overlap">Overlap</label>
+														</div>
+														<div class="col-8">
+															<div class="input-group">
+																<input class="form-control ledPAconstr" id="ip_pa_overlap" type="number" value="0" min="0" max="200" step="1" />
+																<div class="input-group-append">
+																	<span data-i18n="edt_append_percent" class="input-group-text">%</span>
+																</div>
+																<div class="input-group-append">
+																	<button type="button" class="btn btn-secondary stepper-down">-</button>
+																</div>
+																<div class="input-group-append">
+																	<button type="button" class="btn btn-secondary stepper-up">+</button>
+																</div>
+															</div>
+														</div>
+													</div>
+													<div class="row form-group">
+														<div class="col-4 col-form-label mb-3">
+															<label class="ltdlabel" for="ip_pa_edgegap" data-i18n="conf_leds_layout_cl_edgegap">Edge Gap</label>
+														</div>
+														<div class="col-8">
+															<div class="input-group">
+																<input class="form-control ledPAconstr" id="ip_pa_edgegap" type="number" value="0" min="0" max="50" step="1" />
+																<div class="input-group-append">
+																	<span data-i18n="edt_append_percent" class="input-group-text">%</span>
+																</div>
+																<div class="input-group-append">
+																	<button type="button" class="btn btn-secondary stepper-down">-</button>
+																</div>
+																<div class="input-group-append">
+																	<button type="button" class="btn btn-secondary stepper-up">+</button>
+																</div>
+															</div>
+														</div>
+													</div>
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+								<div class="card-footer" style="text-align: right;">
+									<button id="btn_pa_save" class="btn btn-primary"><svg data-src="svg/button_save.svg" fill="currentColor" class="svg4hyperhdr"></svg><span data-i18n="conf_leds_layout_button_savelay">Save layout</span></button>
+								</div>
+							</div>
+						</div>
 						<div id="texfield_panel" class="accordion-item">
 							<div class="accordion-header card card-default" id="headingThree">								
 								<div class="card-header accordion-button" data-bs-toggle="collapse" data-bs-parent="#accordion" data-bs-target="#collapse4" aria-expanded="false" aria-controls="collapse4">
